@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peta Formasi & Bezetting JF — Kementerian Keuangan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A44;
+    --ink-soft:#4A5670;
+    --paper:#F3F1EA;
+    --surface:#FFFFFF;
+    --line:#DDD8C9;
+    --brass:#A9803F;
+    --brass-soft:#F1E4C9;
+    --teal:#3C6E71;
+    --teal-soft:#DDEBEA;
+    --rust:#A6432F;
+    --rust-soft:#F3DFD9;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px;}
+
+  /* header */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:18px;margin-bottom:22px;
+    gap:24px;flex-wrap:wrap;
+  }
+  .masthead .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--brass);font-weight:600;margin-bottom:6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(26px,3.4vw,38px);
+    line-height:1.08;margin:0;
+    letter-spacing:-.01em;
+  }
+  .masthead .meta{
+    text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);
+    line-height:1.6;
+  }
+  .masthead .meta b{color:var(--ink);}
+
+  /* filter bar */
+  .filterbar{
+    display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:22px;
+    position:relative;
+  }
+  .filterbar::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brass);
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  select, input[type="text"]{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--paper);
+    color:var(--ink);
+    min-width:180px;
+  }
+  input[type="text"]{min-width:220px;}
+  select:focus, input:focus{outline:2px solid var(--teal);outline-offset:1px;}
+  .field.grow{flex:1;}
+  .reset-btn{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.04em;
+    background:none;border:1px solid var(--line);color:var(--ink-soft);
+    padding:9px 14px;border-radius:var(--radius);cursor:pointer;
+    transition:.15s;
+  }
+  .reset-btn:hover{border-color:var(--rust);color:var(--rust);}
+
+  /* stat cards */
+  .stats{
+    display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px;
+  }
+  .stats .stat{flex:1 1 220px;}
+  .stat{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;position:relative;overflow:hidden;
+  }
+  .stat .label{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:8px;
+  }
+  .stat .value{
+    font-family:'Fraunces',serif;font-weight:600;font-size:30px;line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat .sub{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  .stat.gap .value{color:var(--rust);}
+  .stat.fill .value{color:var(--teal);}
+  .stat .tick{position:absolute;right:14px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--brass);}
+
+  /* chart panel */
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin-bottom:22px;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .panel-head h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:17px;margin:0;
+  }
+  .panel-head .hint{font-size:12px;color:var(--ink-soft);}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--ink-soft);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:10px;height:10px;border-radius:2px;display:inline-block;}
+  #chart{width:100%;height:280px;}
+
+  /* table */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-soft);
+    border-bottom:2px solid var(--ink);
+    padding:9px 10px;white-space:nowrap;cursor:pointer;user-select:none;
+  }
+  thead th.num, td.num{text-align:right;}
+  thead th:hover{color:var(--ink);}
+  thead th .arrow{opacity:.4;margin-left:3px;font-size:10px;}
+  tbody td{
+    padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;
+  }
+  tbody tr:hover{background:var(--paper);}
+  td.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+  .jf-name{font-weight:600;}
+  .sub-jf{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
+  .badge{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.03em;
+    padding:2px 7px;border-radius:20px;white-space:nowrap;
+  }
+  .badge.kemenkeu{background:var(--teal-soft);color:var(--teal);}
+  .badge.kllain{background:var(--brass-soft);color:var(--brass);}
+  .gap-pos{color:var(--rust);font-weight:600;}
+  .gap-zero{color:var(--ink-soft);}
+  .fillbar{
+    display:inline-block;width:46px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;
+    vertical-align:middle;margin-left:8px;position:relative;top:-1px;
+  }
+  .fillbar i{display:block;height:100%;background:var(--teal);}
+  .empty-row td{text-align:center;color:var(--ink-soft);padding:30px 10px;font-style:italic;}
+  .rowcount{font-size:12px;color:var(--ink-soft);margin-top:10px;font-family:'IBM Plex Mono',monospace;}
+
+  footer{margin-top:26px;font-size:11.5px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;line-height:1.7;}
+
+  @media (max-width:760px){
+    .stats .stat{flex:1 1 45%;}
+    .masthead{flex-direction:column;align-items:flex-start;}
+    .masthead .meta{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <div class="eyebrow">Formasi &amp; Bezetting — Jabatan Fungsional</div>
+      <h1>Peta Isi Jabatan Fungsional<br>Kementerian Keuangan</h1>
+    </div>
+    <div class="meta">
+      Bezetting per <b>1 Agustus 2026</b><br>
+      <span id="rowcount-meta"></span> baris data · 14 unit eselon I
+    </div>
+  </div>
+
+  <div class="filterbar">
+    <div class="field">
+      <label for="f-unit">Unit Eselon I</label>
+      <select id="f-unit"></select>
+    </div>
+    <div class="field">
+      <label for="f-kelompok">Kelompok JF</label>
+      <select id="f-kelompok">
+        <option value="">Semua Kelompok</option>
+        <option value="JF Binaan Kemenkeu">JF Binaan Kemenkeu</option>
+        <option value="JF Binaan K/L Lain">JF Binaan K/L Lain</option>
+      </select>
+    </div>
+    <div class="field grow">
+      <label for="f-search">Cari nama JF</label>
+      <input type="text" id="f-search" placeholder="misal: Pemeriksa Pajak, Auditor, Widyaiswara ...">
+    </div>
+    <button class="reset-btn" id="f-reset">Reset filter</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="tick"></div>
+      <div class="label">Total Formasi</div>
+      <div class="value" id="s-formasi">0</div>
+      <div class="sub">Kebutuhan JF baru</div>
+    </div>
+    <div class="stat">
+      <div class="tick"></div>
+      <div class="label">Total Bezetting</div>
+      <div class="value" id="s-bezetting">0</div>
+      <div class="sub">Pegawai terisi saat ini</div>
+    </div>
+    <div class="stat gap">
+      <div class="tick"></div>
+      <div class="label">Gap (Formasi − Bezetting)</div>
+      <div class="value" id="s-gap">0</div>
+      <div class="sub" id="s-gap-sub">Kebutuhan pengisian</div>
+    </div>
+    <div class="stat fill">
+      <div class="tick"></div>
+      <div class="label">Tingkat Keterisian</div>
+      <div class="value" id="s-fill">0%</div>
+      <div class="sub">Bezetting / Formasi</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Formasi vs Bezetting per Unit Eselon I</h2>
+      <div class="legend">
+        <span><i style="background:var(--brass-soft);border:1px solid var(--brass);"></i>Formasi</span>
+        <span><i style="background:var(--teal);"></i>Bezetting</span>
+      </div>
+    </div>
+    <svg id="chart" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Rincian per Jabatan Fungsional</h2>
+      <div class="hint" id="table-hint">Klik header kolom untuk urutkan</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="jf">Jabatan Fungsional <span class="arrow"></span></th>
+            <th data-key="jj">Jenjang <span class="arrow"></span></th>
+            <th data-key="k">Kelompok <span class="arrow"></span></th>
+            <th class="num" data-key="formasi">Formasi <span class="arrow"></span></th>
+            <th class="num" data-key="bezetting">Bezetting <span class="arrow"></span></th>
+            <th class="num" data-key="gap">Gap <span class="arrow"></span></th>
+            <th class="num" data-key="fillpct">Keterisian <span class="arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="rowcount" id="rowcount"></div>
+  </div>
+
+  <footer>
+    Sumber: Data Formasi dan Bezzeting.xlsx (kolom bezetting diperbarui dari 02__Bezzeting.xlsx, per 1 Agustus 2026).<br>
+    Beberapa JF (Asesor/Analis/Pranata SDMA, Terapis Gigi dan Mulut, dan sebagian jenjang Bidan/Perawat/Dokter/Penata Laksana Barang) belum tercakup pembaruan bezetting karena penamaan JF di sumber tidak berpadanan langsung.
+  </footer>
+
+</div>
+
+<script id="raw-data" type="application/json">{"units":["Setjen","DJA","DJP","DJBC","DJPB","DJKN","DJPK","DJPPR","DJSEF","DJSPSK","BPPK","BaTii","ITJEN"],"rows":[{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Utama","tf":4,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[4,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Madya","tf":1167,"tb":1042,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[1167,1042],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Muda","tf":1928,"tb":1834,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[1928,1834],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Pertama","tf":12849,"tb":2835,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[12849,2835],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Analis Keuangan Negara","bd":"Pajak","jj":"Ahli Pertama","tf":210,"tb":209,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[210,209],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Penyelia","tf":526,"tb":329,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[526,329],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Mahir","tf":1772,"tb":358,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[1772,358],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Terampil","tf":3530,"tb":1323,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[3530,1323],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pajak","sj":"Penilai","bd":"Penilaian Pajak","jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pajak","sj":"Penilai","bd":"Penilaian Pajak","jj":"Ahli Madya","tf":63,"tb":49,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[63,49],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pajak","sj":"Penilai","bd":"Penilaian Pajak","jj":"Ahli Muda","tf":143,"tb":106,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[143,106],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pajak","sj":"Penilai","bd":"Penilaian Pajak","jj":"Ahli Pertama","tf":162,"tb":132,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[162,132],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pajak","sj":"Penilai","bd":"Penilaian Pajak","jj":"Penyelia","tf":54,"tb":23,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[54,23],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pajak","sj":"Penilai","bd":"Penilaian Pajak","jj":"Mahir","tf":162,"tb":46,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[162,46],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pajak","sj":"Penilai","bd":"Penilaian Pajak","jj":"Terampil","tf":486,"tb":281,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[486,281],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penyuluh Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penyuluh Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Madya","tf":72,"tb":48,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[72,48],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penyuluh Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Muda","tf":525,"tb":411,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[525,411],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penyuluh Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Ahli Pertama","tf":698,"tb":551,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[698,551],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penyuluh Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Penyelia","tf":109,"tb":95,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[109,95],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penyuluh Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Mahir","tf":788,"tb":387,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[788,387],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penyuluh Pajak","sj":"Pengawas Keuangan Negara","bd":"Pajak","jj":"Terampil","tf":1045,"tb":785,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[1045,785],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Keuangan Pusat dan Daerah","sj":"Analis Keuangan Negara","bd":"Hubungan Keuangan Pusat dan Daerah","jj":"Ahli Utama","tf":2,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[2,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Keuangan Pusat dan Daerah","sj":"Analis Keuangan Negara","bd":"Hubungan Keuangan Pusat dan Daerah","jj":"Ahli Madya","tf":37,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[37,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Keuangan Pusat dan Daerah","sj":"Analis Keuangan Negara","bd":"Hubungan Keuangan Pusat dan Daerah","jj":"Ahli Muda","tf":99,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[99,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Keuangan Pusat dan Daerah","sj":"Analis Keuangan Negara","bd":"Hubungan Keuangan Pusat dan Daerah","jj":"Ahli Pertama","tf":104,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[104,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pelelang","sj":"Pelelang","bd":"Lelang","jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pelelang","sj":"Pelelang","bd":"Lelang","jj":"Ahli Madya","tf":47,"tb":23,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[47,23],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pelelang","sj":"Pelelang","bd":"Lelang","jj":"Ahli Muda","tf":258,"tb":169,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[258,169],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pelelang","sj":"Pelelang","bd":"Lelang","jj":"Ahli Pertama","tf":212,"tb":124,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[212,124],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pemerintah","sj":"Analis Keuangan Negara","bd":"Kekayaan Negara, Penilaian,","jj":"Ahli Utama","tf":2,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[2,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pemerintah","sj":"Analis Keuangan Negara","bd":"Kekayaan Negara, Penilaian,","jj":"Ahli Madya","tf":4,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[4,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pemerintah","sj":"Penilai","bd":"Penilaian Kekayaan Negara","jj":"Ahli Madya","tf":22,"tb":15,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[22,15],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pemerintah","sj":"Analis Keuangan Negara","bd":"Kekayaan Negara, Penilaian,","jj":"Ahli Muda","tf":8,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[8,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pemerintah","sj":"Penilai","bd":"Penilaian Kekayaan Negara","jj":"Ahli Muda","tf":148,"tb":121,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[148,121],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pemerintah","sj":"Analis Keuangan Negara","bd":"Kekayaan Negara, Penilaian,","jj":"Ahli Pertama","tf":8,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[8,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penilai Pemerintah","sj":"Penilai","bd":"Penilaian Kekayaan Negara","jj":"Ahli Pertama","tf":212,"tb":154,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[212,154],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Anggaran","sj":"Analis Keuangan Negara","bd":"Perencanaan dan Penganggaran","jj":"Ahli Utama","tf":2,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[2,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Anggaran","sj":"Analis Keuangan Negara","bd":"Perencanaan dan Penganggaran","jj":"Ahli Madya","tf":58,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[58,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Anggaran","sj":"Analis Keuangan Negara","bd":"Perencanaan dan Penganggaran","jj":"Ahli Muda","tf":256,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[256,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Anggaran","sj":"Analis Keuangan Negara","bd":"Perencanaan dan Penganggaran","jj":"Ahli Pertama","tf":289,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[289,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penata Laksana Barang","sj":"Pengawas Keuangan Negara","bd":"Kekayaan Negara","jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penata Laksana Barang","sj":"Pengawas Keuangan Negara","bd":"Kekayaan Negara","jj":"Ahli Madya","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penata Laksana Barang","sj":"Pengawas Keuangan Negara","bd":"Kekayaan Negara","jj":"Ahli Muda","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penata Laksana Barang","sj":"Pengawas Keuangan Negara","bd":"Kekayaan Negara","jj":"Ahli Pertama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penata Laksana Barang","sj":"Pengawas Keuangan Negara","bd":"Kekayaan Negara","jj":"Penyelia","tf":70,"tb":8,"ne_f":0,"ne_b":0,"u":[[36,8],[0,0],[0,0],[0,0],[4,0],[25,0],[0,0],[0,0],[0,0],[0,0],[4,0],[1,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penata Laksana Barang","sj":"Pengawas Keuangan Negara","bd":"Kekayaan Negara","jj":"Mahir","tf":41,"tb":4,"ne_f":0,"ne_b":0,"u":[[0,0],[1,0],[0,0],[3,1],[5,2],[25,1],[0,0],[0,0],[0,0],[0,0],[5,0],[2,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Penata Laksana Barang","sj":"Pengawas Keuangan Negara","bd":"Kekayaan Negara","jj":"Terampil","tf":77,"tb":11,"ne_f":0,"ne_b":0,"u":[[0,0],[2,0],[0,0],[10,2],[5,3],[40,6],[0,0],[0,0],[0,0],[0,0],[15,0],[3,0],[2,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pembiayaan dan Risiko Keuangan","sj":"Analis Keuangan Negara","bd":"Pembiayaan dan Risiko Keuangan","jj":"Ahli Utama","tf":2,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pembiayaan dan Risiko Keuangan","sj":"Analis Keuangan Negara","bd":"Pembiayaan dan Risiko Keuangan","jj":"Ahli Madya","tf":28,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[28,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pembiayaan dan Risiko Keuangan","sj":"Analis Keuangan Negara","bd":"Pembiayaan dan Risiko Keuangan","jj":"Ahli Muda","tf":110,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[110,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pembiayaan dan Risiko Keuangan","sj":"Analis Keuangan Negara","bd":"Pembiayaan dan Risiko Keuangan","jj":"Ahli Pertama","tf":129,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[129,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pembina Teknis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Penyelia","tf":214,"tb":55,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[214,55],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pembina Teknis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Mahir","tf":340,"tb":95,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[340,95],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pembina Teknis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Terampil","tf":322,"tb":158,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[322,158],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pembina Teknis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"HKPD","jj":"Mahir","tf":7,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[7,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pembina Teknis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"HKPD","jj":"Terampil","tf":25,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[25,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Analis Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Utama","tf":2,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[2,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Analis Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Madya","tf":38,"tb":9,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[38,9],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Analis Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Muda","tf":143,"tb":25,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[143,25],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Analis Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Pertama","tf":179,"tb":63,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[179,63],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Analis Keuangan Negara","bd":"Investasi","jj":"Ahli Madya","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Analis Keuangan Negara","bd":"Investasi","jj":"Ahli Muda","tf":6,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[6,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Analis Keuangan Negara","bd":"Investasi","jj":"Ahli Pertama","tf":14,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[14,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Muda","tf":80,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[80,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Pertama","tf":89,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[89,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Perbendaharaan Negara","sj":"Pengawas Keuangan Negara","bd":"HKPD","jj":"Ahli Pertama","tf":33,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[33,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pengelolaan Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pengelolaan Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Madya","tf":42,"tb":5,"ne_f":1,"ne_b":0,"u":[[1,0],[3,0],[0,0],[13,3],[0,0],[0,0],[2,0],[4,0],[1,0],[1,0],[10,2],[2,0],[4,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pengelolaan Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Muda","tf":163,"tb":10,"ne_f":3,"ne_b":0,"u":[[14,0],[2,0],[0,0],[36,1],[42,2],[5,3],[8,0],[3,0],[6,0],[6,0],[20,4],[10,0],[8,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Pengelolaan Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Ahli Pertama","tf":403,"tb":18,"ne_f":14,"ne_b":0,"u":[[32,3],[3,0],[7,0],[238,8],[42,5],[15,1],[8,0],[2,0],[0,1],[0,0],[25,0],[13,0],[4,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pranata Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Penyelia","tf":129,"tb":6,"ne_f":0,"ne_b":0,"u":[[2,0],[0,0],[0,0],[0,0],[48,6],[48,0],[1,0],[0,0],[16,0],[1,0],[12,0],[1,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pranata Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Mahir","tf":536,"tb":155,"ne_f":0,"ne_b":0,"u":[[24,16],[4,0],[85,14],[57,24],[99,55],[217,29],[2,0],[3,0],[18,0],[2,1],[18,14],[3,1],[4,1]]},{"k":"JF Binaan Kemenkeu","jf":"Pranata Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Perbendaharaan","jj":"Terampil","tf":754,"tb":302,"ne_f":1,"ne_b":0,"u":[[13,2],[7,0],[358,127],[80,69],[85,86],[175,15],[2,0],[3,0],[5,0],[2,0],[12,2],[3,0],[8,1]]},{"k":"JF Binaan Kemenkeu","jf":"Pranata Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"HKPD","jj":"Mahir","tf":84,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[84,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pranata Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"HKPD","jj":"Terampil","tf":56,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[56,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pranata Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Pembiayaan","jj":"Mahir","tf":34,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[34,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pranata Keuangan APBN","sj":"Pengawas Keuangan Negara","bd":"Pembiayaan","jj":"Terampil","tf":34,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[34,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Kebijakan","sj":"Analis Keuangan Negara","bd":"Fiskal dan Sektor Keuangan","jj":"Ahli Utama","tf":6,"tb":1,"ne_f":0,"ne_b":0,"u":[[2,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[2,0],[2,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Kebijakan","sj":"Analis Keuangan Negara","bd":"Fiskal dan Sektor Keuangan","jj":"Ahli Madya","tf":105,"tb":64,"ne_f":0,"ne_b":0,"u":[[6,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[60,39],[39,25],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Kebijakan","sj":"Analis Keuangan Negara","bd":"Fiskal dan Sektor Keuangan","jj":"Ahli Muda","tf":214,"tb":62,"ne_f":0,"ne_b":0,"u":[[8,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[120,40],[86,22],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Analis Kebijakan","sj":"Analis Keuangan Negara","bd":"Fiskal dan Sektor Keuangan","jj":"Ahli Pertama","tf":227,"tb":64,"ne_f":0,"ne_b":0,"u":[[17,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[120,36],[90,27],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Analis Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Ahli Utama","tf":3,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[3,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Analis Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Ahli Madya","tf":13,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[13,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Pengawas Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Ahli Madya","tf":53,"tb":33,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[53,33],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Analis Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Ahli Muda","tf":25,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[25,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Pengawas Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Ahli Muda","tf":579,"tb":334,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[579,334],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Analis Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Ahli Pertama","tf":18,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[18,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Pengawas Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Ahli Pertama","tf":2429,"tb":1506,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[2429,1506],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Pengawas Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Penyelia","tf":43,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[43,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Pengawas Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Mahir","tf":1505,"tb":404,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[1505,404],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Pengawas Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Terampil","tf":1094,"tb":562,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[1094,562],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan Kemenkeu","jf":"Pemeriksa Bea dan Cukai","sj":"Pengawas Keuangan Negara","bd":"Kepabeanan dan Cukai","jj":"Pemula","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Auditor","sj":null,"bd":null,"jj":"Ahli Utama","tf":3,"tb":2,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[3,2]]},{"k":"JF Binaan K/L Lain","jf":"Auditor","sj":null,"bd":null,"jj":"Ahli Madya","tf":96,"tb":51,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[96,51]]},{"k":"JF Binaan K/L Lain","jf":"Auditor","sj":null,"bd":null,"jj":"Ahli Muda","tf":192,"tb":135,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[192,135]]},{"k":"JF Binaan K/L Lain","jf":"Auditor","sj":null,"bd":null,"jj":"Ahli Pertama","tf":295,"tb":212,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[295,212]]},{"k":"JF Binaan K/L Lain","jf":"Auditor","sj":null,"bd":null,"jj":"Penyelia","tf":25,"tb":19,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[25,19]]},{"k":"JF Binaan K/L Lain","jf":"Auditor","sj":null,"bd":null,"jj":"Mahir","tf":25,"tb":18,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[25,18]]},{"k":"JF Binaan K/L Lain","jf":"Auditor","sj":null,"bd":null,"jj":"Terampil","tf":15,"tb":2,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[15,2]]},{"k":"JF Binaan K/L Lain","jf":"Analis Kebijakan","sj":null,"bd":null,"jj":"Ahli Utama","tf":6,"tb":1,"ne_f":0,"ne_b":0,"u":[[2,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[2,0],[2,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analis Kebijakan","sj":null,"bd":null,"jj":"Ahli Madya","tf":105,"tb":64,"ne_f":0,"ne_b":0,"u":[[6,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[60,39],[39,25],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analis Kebijakan","sj":null,"bd":null,"jj":"Ahli Muda","tf":214,"tb":62,"ne_f":0,"ne_b":0,"u":[[8,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[120,40],[86,22],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analis Kebijakan","sj":null,"bd":null,"jj":"Ahli Pertama","tf":227,"tb":64,"ne_f":0,"ne_b":0,"u":[[17,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[120,36],[90,27],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Komputer","sj":null,"bd":null,"jj":"Ahli Utama","tf":3,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[3,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Komputer","sj":null,"bd":null,"jj":"Ahli Madya","tf":77,"tb":22,"ne_f":2,"ne_b":0,"u":[[0,0],[0,0],[22,12],[2,0],[9,2],[2,1],[0,0],[0,0],[0,0],[0,0],[0,0],[40,7],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Komputer","sj":null,"bd":null,"jj":"Ahli Muda","tf":367,"tb":203,"ne_f":5,"ne_b":0,"u":[[0,0],[0,0],[102,71],[17,0],[62,25],[15,6],[0,0],[0,0],[0,0],[0,0],[4,3],[162,98],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Komputer","sj":null,"bd":null,"jj":"Ahli Pertama","tf":548,"tb":371,"ne_f":26,"ne_b":0,"u":[[0,0],[0,2],[134,96],[63,12],[79,94],[22,19],[0,0],[0,0],[0,0],[0,0],[6,3],[218,145],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Komputer","sj":null,"bd":null,"jj":"Penyelia","tf":76,"tb":22,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[20,14],[5,0],[7,1],[2,1],[0,0],[0,0],[0,0],[0,0],[1,0],[41,6],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Komputer","sj":null,"bd":null,"jj":"Mahir","tf":235,"tb":75,"ne_f":10,"ne_b":0,"u":[[0,0],[0,0],[79,38],[46,13],[14,11],[5,1],[0,0],[0,0],[0,0],[0,0],[3,2],[78,10],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Komputer","sj":null,"bd":null,"jj":"Terampil","tf":269,"tb":120,"ne_f":13,"ne_b":0,"u":[[0,0],[0,0],[112,92],[25,8],[25,8],[5,2],[0,0],[0,0],[0,0],[0,0],[3,1],[86,9],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Perancang Peraturan Per-UU","sj":null,"bd":null,"jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Perancang Peraturan Per-UU","sj":null,"bd":null,"jj":"Ahli Madya","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Perancang Peraturan Per-UU","sj":null,"bd":null,"jj":"Ahli Muda","tf":6,"tb":1,"ne_f":0,"ne_b":0,"u":[[6,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Perancang Peraturan Per-UU","sj":null,"bd":null,"jj":"Ahli Pertama","tf":21,"tb":7,"ne_f":0,"ne_b":0,"u":[[9,7],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0]]},{"k":"JF Binaan K/L Lain","jf":"Pengelola Pengadaan Barang dan Jasa","sj":null,"bd":null,"jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pengelola Pengadaan Barang dan Jasa","sj":null,"bd":null,"jj":"Ahli Madya","tf":9,"tb":2,"ne_f":0,"ne_b":0,"u":[[9,2],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pengelola Pengadaan Barang dan Jasa","sj":null,"bd":null,"jj":"Ahli Muda","tf":23,"tb":22,"ne_f":0,"ne_b":0,"u":[[23,22],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pengelola Pengadaan Barang dan Jasa","sj":null,"bd":null,"jj":"Ahli Pertama","tf":60,"tb":41,"ne_f":0,"ne_b":0,"u":[[60,41],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Hubungan Masyarakat","sj":null,"bd":null,"jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Hubungan Masyarakat","sj":null,"bd":null,"jj":"Ahli Madya","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Hubungan Masyarakat","sj":null,"bd":null,"jj":"Ahli Muda","tf":20,"tb":6,"ne_f":0,"ne_b":0,"u":[[9,6],[3,0],[0,0],[0,0],[1,0],[0,0],[1,0],[1,0],[0,0],[1,0],[2,0],[1,0],[1,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Hubungan Masyarakat","sj":null,"bd":null,"jj":"Ahli Pertama","tf":108,"tb":60,"ne_f":0,"ne_b":0,"u":[[20,12],[6,6],[0,0],[0,0],[55,35],[2,0],[3,1],[6,5],[3,0],[2,0],[5,0],[3,0],[3,1]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Hubungan Masyarakat","sj":null,"bd":null,"jj":"Penyelia","tf":11,"tb":4,"ne_f":0,"ne_b":0,"u":[[6,1],[0,0],[0,0],[0,0],[2,2],[0,0],[1,0],[1,0],[0,0],[0,0],[0,0],[0,0],[1,1]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Hubungan Masyarakat","sj":null,"bd":null,"jj":"Mahir","tf":25,"tb":6,"ne_f":0,"ne_b":0,"u":[[7,1],[2,1],[0,0],[0,0],[2,2],[2,0],[2,1],[2,0],[2,0],[0,0],[2,0],[2,0],[2,1]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Hubungan Masyarakat","sj":null,"bd":null,"jj":"Terampil","tf":39,"tb":12,"ne_f":0,"ne_b":0,"u":[[12,3],[3,3],[0,0],[0,0],[4,3],[3,0],[3,2],[3,1],[2,0],[0,0],[3,0],[3,0],[3,0]]},{"k":"JF Binaan K/L Lain","jf":"Widyaiswara","sj":null,"bd":null,"jj":"Ahli Utama","tf":27,"tb":12,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[27,12],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Widyaiswara","sj":null,"bd":null,"jj":"Ahli Madya","tf":86,"tb":81,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[86,81],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Widyaiswara","sj":null,"bd":null,"jj":"Ahli Muda","tf":75,"tb":43,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[75,43],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Widyaiswara","sj":null,"bd":null,"jj":"Ahli Pertama","tf":36,"tb":9,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[36,9],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dosen","sj":null,"bd":null,"jj":"Profesor","tf":4,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[4,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dosen","sj":null,"bd":null,"jj":"Lektor Kepala","tf":55,"tb":7,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[55,7],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dosen","sj":null,"bd":null,"jj":"Lektor","tf":135,"tb":89,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[135,89],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dosen","sj":null,"bd":null,"jj":"Asisten Ahli","tf":95,"tb":3,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[95,3],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Asesor SDMA","sj":null,"bd":null,"jj":"Ahli Utama","tf":2,"tb":1,"ne_f":0,"ne_b":0,"u":[[2,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Asesor SDMA","sj":null,"bd":null,"jj":"Ahli Madya","tf":20,"tb":15,"ne_f":0,"ne_b":0,"u":[[20,15],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Asesor SDMA","sj":null,"bd":null,"jj":"Ahli Muda","tf":41,"tb":16,"ne_f":0,"ne_b":0,"u":[[3,3],[1,0],[16,4],[6,0],[2,2],[2,2],[1,0],[1,0],[1,0],[1,0],[5,5],[1,0],[1,0]]},{"k":"JF Binaan K/L Lain","jf":"Asesor SDMA","sj":null,"bd":null,"jj":"Ahli Pertama","tf":52,"tb":0,"ne_f":0,"ne_b":0,"u":[[3,0],[1,0],[21,0],[8,0],[3,0],[2,0],[1,0],[1,0],[1,0],[1,0],[7,0],[1,0],[2,0]]},{"k":"JF Binaan K/L Lain","jf":"Pengembang Teknologi Pembelajaran","sj":null,"bd":null,"jj":"Ahli Madya","tf":18,"tb":1,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[18,1],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pengembang Teknologi Pembelajaran","sj":null,"bd":null,"jj":"Ahli Muda","tf":60,"tb":23,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[60,23],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pengembang Teknologi Pembelajaran","sj":null,"bd":null,"jj":"Ahli Pertama","tf":72,"tb":37,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[72,37],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analisis Pengembangan Kompetensi ASN","sj":null,"bd":null,"jj":"Ahli Utama","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analisis Pengembangan Kompetensi ASN","sj":null,"bd":null,"jj":"Ahli Madya","tf":12,"tb":6,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[12,6],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analisis Pengembangan Kompetensi ASN","sj":null,"bd":null,"jj":"Ahli Muda","tf":20,"tb":16,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[20,16],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analisis Pengembangan Kompetensi ASN","sj":null,"bd":null,"jj":"Ahli Pertama","tf":24,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[24,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analis SDMA","sj":null,"bd":null,"jj":"Ahli Utama","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analis SDMA","sj":null,"bd":null,"jj":"Ahli Madya","tf":7,"tb":0,"ne_f":0,"ne_b":0,"u":[[7,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analis SDMA","sj":null,"bd":null,"jj":"Ahli Muda","tf":24,"tb":0,"ne_f":0,"ne_b":0,"u":[[24,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Analis SDMA","sj":null,"bd":null,"jj":"Ahli Pertama","tf":32,"tb":0,"ne_f":0,"ne_b":0,"u":[[32,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata SDMA","sj":null,"bd":null,"jj":"Penyelia","tf":8,"tb":0,"ne_f":0,"ne_b":0,"u":[[8,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata SDMA","sj":null,"bd":null,"jj":"Mahir","tf":8,"tb":0,"ne_f":0,"ne_b":0,"u":[[8,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata SDMA","sj":null,"bd":null,"jj":"Terampil","tf":16,"tb":0,"ne_f":0,"ne_b":0,"u":[[16,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Arsiparis","sj":null,"bd":null,"jj":"Ahli Utama","tf":0,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Arsiparis","sj":null,"bd":null,"jj":"Ahli Madya","tf":5,"tb":2,"ne_f":0,"ne_b":0,"u":[[5,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Arsiparis","sj":null,"bd":null,"jj":"Ahli Muda","tf":20,"tb":15,"ne_f":0,"ne_b":0,"u":[[7,6],[1,0],[1,0],[1,0],[1,2],[1,1],[1,1],[1,2],[1,1],[1,0],[2,1],[1,0],[1,1]]},{"k":"JF Binaan K/L Lain","jf":"Arsiparis","sj":null,"bd":null,"jj":"Ahli Pertama","tf":26,"tb":12,"ne_f":0,"ne_b":0,"u":[[8,4],[1,1],[2,0],[2,2],[2,0],[2,2],[1,0],[1,1],[1,0],[1,0],[3,2],[1,0],[1,0]]},{"k":"JF Binaan K/L Lain","jf":"Arsiparis","sj":null,"bd":null,"jj":"Penyelia","tf":12,"tb":3,"ne_f":1,"ne_b":0,"u":[[2,2],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[0,0],[0,0],[2,1],[0,0],[1,0]]},{"k":"JF Binaan K/L Lain","jf":"Arsiparis","sj":null,"bd":null,"jj":"Mahir","tf":8,"tb":3,"ne_f":0,"ne_b":0,"u":[[3,1],[0,0],[1,0],[1,0],[1,0],[1,1],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Arsiparis","sj":null,"bd":null,"jj":"Terampil","tf":3,"tb":1,"ne_f":1,"ne_b":0,"u":[[1,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pustakawan","sj":null,"bd":null,"jj":"Ahli Madya","tf":8,"tb":0,"ne_f":0,"ne_b":0,"u":[[4,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[4,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pustakawan","sj":null,"bd":null,"jj":"Ahli Muda","tf":9,"tb":3,"ne_f":0,"ne_b":0,"u":[[3,1],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[4,1],[0,0],[1,0]]},{"k":"JF Binaan K/L Lain","jf":"Pustakawan","sj":null,"bd":null,"jj":"Ahli Pertama","tf":13,"tb":5,"ne_f":0,"ne_b":0,"u":[[4,0],[1,0],[1,0],[0,0],[0,0],[1,1],[1,0],[0,0],[0,0],[0,0],[4,3],[0,0],[1,1]]},{"k":"JF Binaan K/L Lain","jf":"Pustakawan","sj":null,"bd":null,"jj":"Penyelia","tf":10,"tb":0,"ne_f":0,"ne_b":0,"u":[[4,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[4,0],[0,0],[2,0]]},{"k":"JF Binaan K/L Lain","jf":"Pustakawan","sj":null,"bd":null,"jj":"Mahir","tf":10,"tb":2,"ne_f":0,"ne_b":0,"u":[[2,1],[1,0],[0,0],[0,0],[1,0],[0,0],[1,0],[0,0],[0,0],[0,0],[4,1],[0,0],[1,0]]},{"k":"JF Binaan K/L Lain","jf":"Pustakawan","sj":null,"bd":null,"jj":"Terampil","tf":8,"tb":2,"ne_f":0,"ne_b":0,"u":[[1,0],[1,1],[1,0],[0,0],[1,1],[0,0],[1,0],[0,0],[0,0],[0,0],[3,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dokter","sj":null,"bd":null,"jj":"Ahli Utama","tf":0,"tb":1,"ne_f":0,"ne_b":0,"u":[[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dokter","sj":null,"bd":null,"jj":"Ahli Madya","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dokter","sj":null,"bd":null,"jj":"Ahli Muda","tf":5,"tb":3,"ne_f":0,"ne_b":0,"u":[[2,1],[0,0],[0,0],[3,2],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dokter","sj":null,"bd":null,"jj":"Ahli Pertama","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dokter Gigi","sj":null,"bd":null,"jj":"Ahli Madya","tf":1,"tb":1,"ne_f":0,"ne_b":0,"u":[[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Dokter Gigi","sj":null,"bd":null,"jj":"Ahli Muda","tf":4,"tb":3,"ne_f":0,"ne_b":0,"u":[[2,2],[0,0],[0,0],[2,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Bidan","sj":null,"bd":null,"jj":"Penyelia","tf":1,"tb":1,"ne_f":0,"ne_b":0,"u":[[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Bidan","sj":null,"bd":null,"jj":"Mahir","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Bidan","sj":null,"bd":null,"jj":"Terampil","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Perawat","sj":null,"bd":null,"jj":"Ahli Pertama","tf":2,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Perawat","sj":null,"bd":null,"jj":"Mahir","tf":3,"tb":1,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[2,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Perawat","sj":null,"bd":null,"jj":"Terampil","tf":3,"tb":0,"ne_f":0,"ne_b":0,"u":[[2,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Terapis Gigi dan Mulut","sj":null,"bd":null,"jj":"Penyelia","tf":2,"tb":1,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Terapis Gigi dan Mulut","sj":null,"bd":null,"jj":"Mahir","tf":3,"tb":3,"ne_f":0,"ne_b":0,"u":[[2,2],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Terapis Gigi dan Mulut","sj":null,"bd":null,"jj":"Terampil","tf":2,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Lab Kesehatan","sj":null,"bd":null,"jj":"Mahir","tf":1,"tb":1,"ne_f":0,"ne_b":0,"u":[[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Pranata Lab Kesehatan","sj":null,"bd":null,"jj":"Terampil","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Apoteker","sj":null,"bd":null,"jj":"Ahli Muda","tf":2,"tb":1,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"k":"JF Binaan K/L Lain","jf":"Asisten Apoteker","sj":null,"bd":null,"jj":"Terampil","tf":1,"tb":0,"ne_f":0,"ne_b":0,"u":[[1,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}]}</script>
+<script>
+const RAW = JSON.parse(document.getElementById('raw-data').textContent);
+const UNITS = RAW.units;
+const ROWS = RAW.rows;
+
+document.getElementById('rowcount-meta').textContent = ROWS.length;
+
+// populate unit filter
+const unitSel = document.getElementById('f-unit');
+unitSel.innerHTML = '<option value="">Semua Unit (Total)</option>' +
+  UNITS.map(u => `<option value="${u}">${u}</option>`).join('') +
+  '<option value="__NE__">Non Eselon / LNSW</option>';
+
+const state = { unit: '', kelompok: '', search: '' };
+let sortKey = 'bezetting', sortDir = -1;
+
+function getVal(row, unit){
+  if(!unit) return { f: row.tf, b: row.tb };
+  if(unit === '__NE__') return { f: row.ne_f, b: row.ne_b };
+  const idx = UNITS.indexOf(unit);
+  return { f: row.u[idx][0], b: row.u[idx][1] };
+}
+
+function applyFilters(){
+  return ROWS.filter(r => {
+    if(state.kelompok && r.k !== state.kelompok) return false;
+    if(state.search){
+      const q = state.search.toLowerCase();
+      const hay = (r.jf + ' ' + (r.sj||'') + ' ' + (r.bd||'')).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function fmt(n){ return n.toLocaleString('id-ID'); }
+
+function render(){
+  const filtered = applyFilters();
+
+  // --- stats ---
+  let totF = 0, totB = 0;
+  const perUnitAgg = UNITS.map(()=>({f:0,b:0}));
+  let neF = 0, neB = 0;
+  filtered.forEach(r => {
+    totF += r.tf; totB += r.tb;
+    neF += r.ne_f; neB += r.ne_b;
+    r.u.forEach((pair,i) => { perUnitAgg[i].f += pair[0]; perUnitAgg[i].b += pair[1]; });
+  });
+
+  let statF = totF, statB = totB;
+  if(state.unit){
+    if(state.unit === '__NE__'){ statF = neF; statB = neB; }
+    else { const idx = UNITS.indexOf(state.unit); statF = perUnitAgg[idx].f; statB = perUnitAgg[idx].b; }
+  }
+  const gap = statF - statB;
+  const fillPct = statF > 0 ? (statB/statF*100) : 0;
+
+  document.getElementById('s-formasi').textContent = fmt(statF);
+  document.getElementById('s-bezetting').textContent = fmt(statB);
+  document.getElementById('s-gap').textContent = fmt(gap);
+  document.getElementById('s-gap-sub').textContent = gap >= 0 ? 'Kebutuhan pengisian' : 'Bezetting melebihi formasi';
+  document.getElementById('s-fill').textContent = fillPct.toFixed(1) + '%';
+
+  // --- chart: always per-unit overview, highlight selection ---
+  drawChart(perUnitAgg, neF, neB);
+
+  // --- table ---
+  const tableRows = filtered.map(r => {
+    const v = getVal(r, state.unit);
+    const g = v.f - v.b;
+    const pct = v.f > 0 ? (v.b/v.f*100) : (v.b > 0 ? 100 : 0);
+    return { ...r, formasi: v.f, bezetting: v.b, gap: g, fillpct: pct };
+  }).filter(r => {
+    // when a specific unit selected, hide rows with 0 formasi and 0 bezetting to keep it focused
+    if(state.unit && r.formasi === 0 && r.bezetting === 0) return false;
+    return true;
+  });
+
+  tableRows.sort((a,b) => {
+    let av = a[sortKey], bv = b[sortKey];
+    if(typeof av === 'string'){ av = av.toLowerCase(); bv = (bv||'').toLowerCase(); }
+    if(av < bv) return -1*sortDir;
+    if(av > bv) return 1*sortDir;
+    return 0;
+  });
+
+  const tbody = document.getElementById('table-body');
+  if(tableRows.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">Tidak ada JF yang cocok dengan filter ini.</td></tr>';
+  } else {
+    tbody.innerHTML = tableRows.map(r => `
+      <tr>
+        <td>
+          <span class="jf-name">${r.jf}</span>
+          ${r.sj ? `<span class="sub-jf">${r.sj}</span>` : ''}
+        </td>
+        <td>${r.jj}</td>
+        <td><span class="badge ${r.k==='JF Binaan Kemenkeu'?'kemenkeu':'kllain'}">${r.k==='JF Binaan Kemenkeu'?'Kemenkeu':'K/L Lain'}</span></td>
+        <td class="num">${fmt(r.formasi)}</td>
+        <td class="num">${fmt(r.bezetting)}</td>
+        <td class="num ${r.gap>0?'gap-pos':'gap-zero'}">${fmt(r.gap)}</td>
+        <td class="num">${r.fillpct.toFixed(0)}%
+          <span class="fillbar"><i style="width:${Math.min(r.fillpct,100)}%"></i></span>
+        </td>
+      </tr>
+    `).join('');
+  }
+  document.getElementById('rowcount').textContent = `Menampilkan ${tableRows.length} dari ${ROWS.length} baris JF × jenjang`;
+}
+
+function drawChart(perUnitAgg, neF, neB){
+  const svg = document.getElementById('chart');
+  const W = 1000, H = 280, padL = 46, padB = 60, padT = 10, padR = 10;
+  const labels = UNITS.concat(['Non Eselon']);
+  const data = perUnitAgg.map(d=>d).concat([{f:neF,b:neB}]);
+  const maxV = Math.max(1, ...data.map(d=>Math.max(d.f,d.b)));
+  const n = labels.length;
+  const groupW = (W - padL - padR) / n;
+  const barW = groupW * 0.32;
+  const gap = groupW * 0.06;
+
+  let bars = '';
+  // gridlines
+  const gridN = 4;
+  let grid = '';
+  for(let i=0;i<=gridN;i++){
+    const y = padT + (H-padT-padB) * (1 - i/gridN);
+    const val = Math.round(maxV * i/gridN);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#DDD8C9" stroke-width="1"/>`;
+    grid += `<text x="${padL-8}" y="${y+4}" font-family="IBM Plex Mono" font-size="10" fill="#4A5670" text-anchor="end">${val.toLocaleString('id-ID')}</text>`;
+  }
+
+  labels.forEach((label,i)=>{
+    const x0 = padL + i*groupW;
+    const d = data[i];
+    const hF = (H-padT-padB) * (d.f/maxV);
+    const hB = (H-padT-padB) * (d.b/maxV);
+    const yBase = H - padB;
+    const selUnit = state.unit === '__NE__' ? 'Non Eselon' : state.unit;
+    const isSel = selUnit === label;
+    const opacityF = (state.unit && !isSel) ? 0.35 : 1;
+    const opacityB = (state.unit && !isSel) ? 0.45 : 1;
+    bars += `<rect x="${x0+gap}" y="${yBase-hF}" width="${barW}" height="${hF}" fill="#F1E4C9" stroke="#A9803F" stroke-width="1" opacity="${opacityF}"/>`;
+    bars += `<rect x="${x0+gap+barW+4}" y="${yBase-hB}" width="${barW}" height="${hB}" fill="#3C6E71" opacity="${opacityB}"/>`;
+    bars += `<text x="${x0+groupW/2}" y="${H-padB+16}" font-family="IBM Plex Mono" font-size="10.5" fill="${isSel?'#1B2A44':'#4A5670'}" font-weight="${isSel?'600':'400'}" text-anchor="middle">${label}</text>`;
+  });
+
+  svg.innerHTML = grid + bars + `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#1B2A44" stroke-width="1.5"/>`;
+}
+
+// events
+unitSel.addEventListener('change', e => { state.unit = e.target.value; render(); });
+document.getElementById('f-kelompok').addEventListener('change', e => { state.kelompok = e.target.value; render(); });
+document.getElementById('f-search').addEventListener('input', e => { state.search = e.target.value.trim(); render(); });
+document.getElementById('f-reset').addEventListener('click', () => {
+  state.unit=''; state.kelompok=''; state.search='';
+  unitSel.value=''; document.getElementById('f-kelompok').value=''; document.getElementById('f-search').value='';
+  render();
+});
+document.querySelectorAll('thead th[data-key]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if(sortKey === key){ sortDir *= -1; } else { sortKey = key; sortDir = -1; }
+    document.querySelectorAll('thead .arrow').forEach(a=>a.textContent='');
+    th.querySelector('.arrow').textContent = sortDir === 1 ? '▲' : '▼';
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
